@@ -1,0 +1,90 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int      @id @default(autoincrement())
+  nama              String   @db.VarChar(100)
+  email             String   @unique @db.VarChar(150)
+  password          String   @db.VarChar(255)
+  profile_image     String?
+  preferred_language String  @default("id") @db.VarChar(5)
+  created_at        DateTime @default(now()) @db.Timestamp(6)
+
+  moodEntries       MoodEntry[]
+  selfCareHistory   SelfCareHistory[]
+
+  @@map("users")
+}
+
+model Mood {
+  id          Int     @id @default(autoincrement())
+  emotion     String  @db.VarChar(50)
+  emoji       String  @db.VarChar(20)
+  description String?
+
+  moodEntries MoodEntry[]
+
+  @@map("moods")
+}
+
+model MoodEntry {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  mood_id    Int
+  intensity  Int
+  notes      String?
+  date       DateTime @db.Date
+  created_at DateTime @default(now()) @db.Timestamp(6)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  mood Mood @relation(fields: [mood_id], references: [id])
+
+  @@index([user_id])
+  @@index([mood_id])
+  @@map("mood_entries")
+}
+
+model SelfCareActivity {
+  id             Int     @id @default(autoincrement())
+  activity_title String  @db.VarChar(150)
+  description    String?
+  category       String  @db.VarChar(50)
+  duration       Int
+  image          String?
+
+  histories SelfCareHistory[]
+
+  @@map("self_care_activities")
+}
+
+model SelfCareHistory {
+  id             Int      @id @default(autoincrement())
+  user_id        Int
+  activity_id    Int
+  completed_date DateTime @default(now()) @db.Timestamp(6)
+  status         String   @default("completed") @db.VarChar(30)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  activity SelfCareActivity @relation(fields: [activity_id], references: [id])
+
+  @@index([user_id])
+  @@index([activity_id])
+  @@map("self_care_history")
+}
+
+model Article {
+  id         Int      @id @default(autoincrement())
+  title      String   @db.VarChar(200)
+  content    String
+  category   String   @db.VarChar(100)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+
+  @@map("articles")
+}
